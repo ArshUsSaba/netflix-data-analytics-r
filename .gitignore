@@ -1,0 +1,11 @@
+# R / RStudio artifacts
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,101 @@
+---
+title: "Netflix Catalog Data Analytics Report"
+subtitle: "Exploratory Analysis, Visualization & Logistic Modeling in R"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+    code_folding: hide
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+if (basename(getwd()) == "report") {
+  knitr::opts_knit$set(root.dir = normalizePath(".."))
+}
+
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  out.width = "95%"
+)
+
+library(readr)
+library(dplyr)
+library(knitr)
+```
+
+## 1. Executive Summary
+
+This report analyzes the Netflix Movies and TV Shows catalog (`data/netflix_titles.csv`) using R (`tidyverse`, `lubridate`, `ggplot2`, and `patchwork`). The pipeline cleans raw metadata, engineers temporal and content-length features, summarizes catalog composition and geographical trends, visualizes key patterns, and fits an interpretable logistic regression model to identify attributes distinguishing TV Shows from Movies.
+
+## 2. Key Performance Indicators
+
+```{r kpi-table}
+kpi <- read_csv("output/tables/01_kpi_overview.csv", show_col_types = FALSE)
+kable(kpi, col.names = c("Metric", "Value"), align = c("l", "r"))
+```
+
+## 3. Data Quality Audit
+
+```{r missing-audit}
+audit <- read_csv("output/tables/00_missing_values_audit.csv", show_col_types = FALSE)
+kable(audit, col.names = c("Column", "Missing Count", "Missing (%)"))
+```
+
+## 4. Exploratory Findings & Visualizations
+
+### 4.1 Movies vs. TV Shows Composition
+
+```{r plot-type, echo=FALSE}
+knitr::include_graphics("output/plots/01_movies_vs_tvshows.png")
+```
+
+### 4.2 Catalog Growth Over Time
+
+```{r plot-growth, echo=FALSE}
+knitr::include_graphics("output/plots/02_content_growth_over_time.png")
+```
+
+### 4.3 Top Content-Producing Countries
+
+```{r plot-countries, echo=FALSE}
+knitr::include_graphics("output/plots/03_top_countries.png")
+```
+
+### 4.4 Genre Landscape
+
+```{r plot-genres, echo=FALSE}
+knitr::include_graphics("output/plots/04_top_genres.png")
+```
+
+### 4.5 Maturity Rating Distribution
+
+```{r plot-ratings, echo=FALSE}
+knitr::include_graphics("output/plots/05_rating_distribution.png")
+```
+
+### 4.6 Duration Patterns
+
+```{r plot-duration, echo=FALSE}
+knitr::include_graphics("output/plots/06_duration_analysis.png")
+```
+
+## 5. Statistical Modeling & Catalog Lag Insights
+
+A binomial logistic regression (`glm`) predicts the probability that a catalog title is a **TV Show** (`1`) versus a **Movie** (`0`) using release year, year added, maturity rating group, US production indicator, and multi-country co-production indicator.
+
+```{r model-tables}
+eval_tbl <- read_csv("output/tables/12_model_evaluation.csv", show_col_types = FALSE)
+kable(eval_tbl, caption = "Holdout Test Set Performance (80/20 Split)")
+
+coef_tbl <- read_csv("output/tables/11_logit_coefficients.csv", show_col_types = FALSE)
+kable(coef_tbl, caption = "Logistic Regression Coefficients & Odds Ratios")
+
+lag_tbl <- read_csv("output/tables/13_catalog_lag_by_type.csv", show_col_types = FALSE)
+kable(lag_tbl, caption = "Years Between Original Release and Netflix Addition")
+```
